@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Детектор манипуляций - Когнитивный Щит</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .game-container { max-width: 800px; margin: 0 auto; }
+        .statement-card { 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .statement-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        .manipulation-true { border-left: 5px solid #dc3545; }
+        .manipulation-false { border-left: 5px solid #28a745; }
+        .selected { background-color: #e9ecef; }
+        .correct { background-color: #d4edda; }
+        .incorrect { background-color: #f8d7da; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">🛡️ Когнитивный Щит</a>
+            <a class="btn btn-outline-light" href="/games">← Все игры</a>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="game-container">
+            <h1 class="text-center mb-4">🔍 Детектор манипуляций</h1>
+            
+            <div class="row mb-4">
+                <div class="col text-center">
+                    <h3>Счет: <span id="score">0</span>/<span id="totalStatements">0</span></h3>
+                </div>
+            </div>
+
+            <div id="instructions" class="alert alert-info">
+                <h5>🎯 Правила игры:</h5>
+                <p>Читайте утверждения и определяйте, содержат ли они манипулятивные приемы.</p>
+                <p>Нажмите на кнопку под утверждением для ответа.</p>
+                <button onclick="startGame()" class="btn btn-primary">Начать игру</button>
+            </div>
+
+            <div id="gameArea" class="hidden">
+                <div id="statementsContainer"></div>
+                
+                <div class="text-center mt-4">
+                    <button id="checkResults" class="btn btn-success btn-lg" onclick="checkAllAnswers()">
+                        Проверить ответы
+                    </button>
+                </div>
+            </div>
+
+            <div id="results" class="text-center hidden">
+                <div class="card border-success">
+                    <div class="card-body">
+                        <h2>🎉 Игра завершена!</h2>
+                        <p class="lead">Ваш результат: <span id="finalScore">0</span> из <span id="finalTotal">0</span></p>
+                        
+                        <div id="resultDetails" class="mt-3"></div>
+                        
+                        <div class="mt-4">
+                            <button onclick="restartGame()" class="btn btn-primary">Играть еще раз</button>
+                            <a href="/games" class="btn btn-outline-secondary">Другие игры</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let statements = [];
+        let userAnswers = {};
+        let score = 0;
+        let totalStatements = 0;
+
+        async function loadStatements() {
+            try {
+                const response = await fetch('/api/game2/content');
+                statements = await response.json();
+                totalStatements = statements.length;
+                document.getElementById('totalStatements').textContent = totalStatements;
+                document.getElementById('finalTotal').textContent = totalStatements;
+            } catch (error) {
+                console.error('Ошибка загрузки:', error);
+            }
+        }
+
+        function startGame() {
+            document.getElementById('instructions').classList.add('hidden');
+            document.getElementById('gameArea').classList.remove('hidden');
+            renderStatements();
+        }
+
+        function renderStatements() {
+            const container = document.getElementById('statementsContainer');
+            container.innerHTML = statements.map((statement, index) => `
+                <div class="card statement-card" id="statement-${index}">
+                    <div class="card-body">
+                        <p class="card-text">"${statement.text}"</p>
+                        <div class="btn-group w-100">
+                            <button class="btn btn-outline-danger" onclick="selectAnswer(${index}, true)">
+                                Манипуляция
+                            </button>
+                            <button class="btn btn-outline-success" onclick="selectAnswer(${index}, false)">
+                                Нет манипуляции
+                            </button>
+                        </div>
+                        <div id="feedback-${index}" class="mt-2 hidden"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectAnswer(index, isManipulation) {
+            userAnswers[index] = isManipulation;
+            
+            // Визуальная обратная связь
+            const card = document.getElementById(`statement-${index}`);
+            const buttons = card.querySelectorAll('.btn');
+            
+            buttons.forEach(btn => {
+                btn.classList.remove('btn-danger', 'btn-success');
+                btn.classList.add('btn-outline-danger', 'btn-outline-success');
+            });
+            
+            if (isManipulation) {
+                buttons[0].classList.remove('btn-outline-danger');
+                buttons[0].classList.add('btn-danger');
+            } else {
+                buttons[1].classList.remove('btn-outline-success');
+                buttons[1].classList.add('btn-success');
+            }
+        }
+
+        async function checkAllAnswers() {
+            score = 0;
+            let resultsHTML = '';
+            
+            for (let i = 0; i < statements.length; i++) {
+                const statement = statements[i];
+                const userAnswer = userAnswers[i];
+                const isCorrect = userAnswer === statement.is_manipulation;
+                
+                if (isCorrect) {
+                    score++;
+                }
+                
+                // Визуальная обратная связь
+                const card = document.getElementById(`statement-${i}`);
+                const feedback = document.getElementById(`feedback-${i}`);
+                
+                if (isCorrect) {
+                    card.classList.add('correct');
+                    feedback.innerHTML = '<span class="text-success">✓ Правильно!</span>';
+                } else {
+                    card.classList.add('incorrect');
+                    const correctAnswer = statement.is_manipulation ? 'Манипуляция' : 'Нет манипуляции';
+                    feedback.innerHTML = `<span class="text-danger">✗ Неправильно. Правильный ответ: ${correctAnswer}</span>`;
+                }
+                
+                feedback.classList.remove('hidden');
+            }
+            
+            document.getElementById('score').textContent = score;
+            showResults();
+        }
+
+        function showResults() {
+            document.getElementById('gameArea').classList.add('hidden');
+            document.getElementById('results').classList.remove('hidden');
+            document.getElementById('finalScore').textContent = score;
+            
+            const percentage = (score / totalStatements) * 100;
+            let message = '';
+            if (percentage >= 80) {
+                message = '<div class="alert alert-success">Отлично! Вы отлично распознаете манипуляции!</div>';
+            } else if (percentage >= 60) {
+                message = '<div class="alert alert-warning">Хорошо! Продолжайте тренироваться!</div>';
+            } else {
+                message = '<div class="alert alert-info">Практикуйтесь больше! Обращайте внимание на эмоциональные слова и обобщения.</div>';
+            }
+            
+            document.getElementById('resultDetails').innerHTML = message;
+        }
+
+        function restartGame() {
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('instructions').classList.remove('hidden');
+            document.getElementById('score').textContent = '0';
+            score = 0;
+            userAnswers = {};
+            loadStatements();
+        }
+
+        // Загрузка при старте
+        document.addEventListener('DOMContentLoaded', loadStatements);
+    </script>
+</body>
+</html>

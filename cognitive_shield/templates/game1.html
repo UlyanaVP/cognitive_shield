@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Определи манипуляцию - Когнитивный Щит</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .game-container { max-width: 800px; margin: 0 auto; }
+        .question-card { box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+        .option-btn { 
+            transition: all 0.3s; 
+            margin: 5px;
+            text-align: left;
+        }
+        .correct { 
+            background-color: #d4edda !important; 
+            border-color: #c3e6cb !important;
+            color: #155724 !important;
+        }
+        .incorrect { 
+            background-color: #f8d7da !important; 
+            border-color: #f5c6cb !important;
+            color: #721c24 !important;
+        }
+        .progress-bar { transition: width 0.5s ease-in-out; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">🛡️ Когнитивный Щит</a>
+            <a class="btn btn-outline-light" href="/games">← Все игры</a>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="game-container">
+            <h1 class="text-center mb-4">🎯 Определи манипуляцию</h1>
+            
+            <!-- Прогресс -->
+            <div class="row mb-4">
+                <div class="col">
+                    <div class="progress" style="height: 20px;">
+                        <div id="progressBar" class="progress-bar" style="width: 0%">0%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Текущий счет -->
+            <div class="row mb-4">
+                <div class="col text-center">
+                    <h3>Счет: <span id="score">0</span>/<span id="totalQuestions">0</span></h3>
+                </div>
+            </div>
+
+            <!-- Область вопроса -->
+            <div id="questionArea">
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Загрузка...</span>
+                    </div>
+                    <p>Загружаем вопросы...</p>
+                </div>
+            </div>
+
+            <!-- Кнопка следующего вопроса -->
+            <div class="text-center mt-4">
+                <button id="nextBtn" class="btn btn-primary btn-lg hidden" onclick="nextQuestion()">
+                    Следующий вопрос →
+                </button>
+            </div>
+
+            <!-- Результаты -->
+            <div id="results" class="text-center hidden">
+                <div class="card border-success">
+                    <div class="card-body">
+                        <h2>🎉 Игра завершена!</h2>
+                        <p class="lead">Ваш результат: <span id="finalScore">0</span> из <span id="finalTotal">0</span></p>
+                        
+                        <div id="resultMessage"></div>
+                        
+                        <div class="mt-4">
+                            <button onclick="restartGame()" class="btn btn-primary">Играть еще раз</button>
+                            <a href="/games" class="btn btn-outline-secondary">Другие игры</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 0;
+        let score = 0;
+        let questions = [];
+        let totalQuestions = 0;
+
+        // Загрузка вопросов
+        async function loadQuestions() {
+            try {
+                console.log("Загружаем вопросы...");
+                const response = await fetch('/api/game1/questions');
+                questions = await response.json();
+                totalQuestions = questions.length;
+                console.log("Загружено вопросов:", totalQuestions);
+                
+                document.getElementById('totalQuestions').textContent = totalQuestions;
+                document.getElementById('finalTotal').textContent = totalQuestions;
+                showQuestion();
+            } catch (error) {
+                console.error('Ошибка загрузки вопросов:', error);
+                document.getElementById('questionArea').innerHTML = `
+                    <div class="alert alert-danger">
+                        <h4>Ошибка загрузки</h4>
+                        <p>Не удалось загрузить вопросы. Попробуйте обновить страницу.</p>
+                        <button onclick="location.reload()" class="btn btn-warning">Обновить страницу</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Показать вопрос
+        function showQuestion() {
+            console.log("Показываем вопрос:", currentQuestion);
+            
+            if (currentQuestion >= totalQuestions) {
+                console.log("Все вопросы завершены, показываем результаты");
+                showResults();
+                return;
+            }
+
+            const question = questions[currentQuestion];
+            const progress = ((currentQuestion) / totalQuestions) * 100;
+            
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressBar').textContent = Math.round(progress) + '%';
+
+            const questionHTML = `
+                <div class="card question-card">
+                    <div class="card-header">
+                        <h4 class="mb-0">Вопрос ${currentQuestion + 1} из ${totalQuestions}</h4>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">${question.text}</h5>
+                        <div class="alert alert-info">
+                            <strong>"${question.content}"</strong>
+                        </div>
+                        <div class="options-container">
+                            ${question.options.map((option, index) => `
+                                <button class="btn btn-outline-primary option-btn w-100 mb-2" 
+                                        onclick="checkAnswer(${index})"
+                                        data-index="${index}">
+                                    ${option}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('questionArea').innerHTML = questionHTML;
+            document.getElementById('nextBtn').classList.add('hidden');
+        }
+
+        // Проверить ответ
+        function checkAnswer(selectedIndex) {
+            console.log("Проверяем ответ:", selectedIndex);
+            
+            const question = questions[currentQuestion];
+            const buttons = document.querySelectorAll('.option-btn');
+            const correctIndex = question.correct;
+
+            // Отключаем все кнопки
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('btn-outline-primary');
+            });
+
+            // Подсвечиваем правильный и неправильный ответы
+            buttons.forEach((btn, index) => {
+                if (index === correctIndex) {
+                    btn.classList.add('correct');
+                } else if (index === selectedIndex) {
+                    btn.classList.add('incorrect');
+                }
+            });
+
+            // Обновляем счет
+            if (selectedIndex === correctIndex) {
+                score++;
+                document.getElementById('score').textContent = score;
+                console.log("Правильный ответ! Счет:", score);
+            } else {
+                console.log("Неправильный ответ. Счет:", score);
+            }
+
+            // Показываем кнопку следующего вопроса
+            document.getElementById('nextBtn').classList.remove('hidden');
+        }
+
+        // Следующий вопрос
+        function nextQuestion() {
+            console.log("Переходим к следующему вопросу");
+            currentQuestion++;
+            showQuestion();
+        }
+
+        // Показать результаты
+        function showResults() {
+            console.log("Показываем результаты. Финальный счет:", score);
+            
+            document.getElementById('questionArea').classList.add('hidden');
+            document.getElementById('nextBtn').classList.add('hidden');
+            document.getElementById('results').classList.remove('hidden');
+            
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('progressBar').style.width = '100%';
+            document.getElementById('progressBar').textContent = '100%';
+            
+            // Сообщение в зависимости от результата
+            const percentage = (score / totalQuestions) * 100;
+            let message = '';
+            if (percentage >= 80) {
+                message = '<div class="alert alert-success">Отличный результат! Вы хорошо распознаете манипуляции!</div>';
+            } else if (percentage >= 60) {
+                message = '<div class="alert alert-warning">Хороший результат! Продолжайте тренироваться!</div>';
+            } else {
+                message = '<div class="alert alert-info">Неплохо! Изучите приемы манипуляции и попробуйте снова!</div>';
+            }
+            
+            document.getElementById('resultMessage').innerHTML = message;
+        }
+
+        // Перезапуск игры
+        function restartGame() {
+            console.log("Перезапускаем игру");
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('score').textContent = '0';
+            document.getElementById('questionArea').classList.remove('hidden');
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressBar').textContent = '0%';
+            loadQuestions();
+        }
+
+        // Загрузка игры при старте
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("Документ загружен, начинаем игру");
+            loadQuestions();
+        });
+    </script>
+</body>
+</html>

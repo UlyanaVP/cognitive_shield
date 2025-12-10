@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Защита от влияния - Когнитивный Щит</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .game-container { max-width: 900px; margin: 0 auto; }
+        .scenario-card { 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+            margin-bottom: 2rem;
+            border-left: 5px solid #6f42c1;
+        }
+        .option-card {
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 1rem;
+            border: 2px solid transparent;
+        }
+        .option-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        .option-card.selected {
+            border-color: #007bff;
+            background-color: #f8f9fa;
+        }
+        .option-card.correct {
+            border-color: #28a745;
+            background-color: #d4edda;
+        }
+        .option-card.incorrect {
+            border-color: #dc3545;
+            background-color: #f8d7da;
+        }
+        .option-card.partial {
+            border-color: #ffc107;
+            background-color: #fff3cd;
+        }
+        .manipulation-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .hidden { display: none; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .protection-tip {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 10px;
+        }
+        .multiple-choice-info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+        .checkbox-indicator {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #dee2e6;
+            border-radius: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            transition: all 0.3s;
+        }
+        .selected .checkbox-indicator {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .selected .checkbox-indicator::after {
+            content: "✓";
+            color: white;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">🛡️ Когнитивный Щит</a>
+            <a class="btn btn-outline-light" href="/games">← Все игры</a>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="game-container">
+            <h1 class="text-center mb-4">💪 Защита от влияния</h1>
+            
+            <!-- Прогресс -->
+            <div class="row mb-4">
+                <div class="col">
+                    <div class="progress" style="height: 20px;">
+                        <div id="progressBar" class="progress-bar" style="width: 0%">0%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Текущий счет -->
+            <div class="row mb-4">
+                <div class="col text-center">
+                    <h3>Счет: <span id="score">0</span>/<span id="totalScenarios">0</span></h3>
+                </div>
+            </div>
+
+            <!-- Инструкция -->
+            <div id="instructions" class="card border-primary fade-in">
+                <div class="card-body text-center">
+                    <h4>🎯 Правила игры</h4>
+                    <p>Вам будут представлены ситуации с манипуляциями. Выберите ВСЕ эффективные тактики защиты.</p>
+                    <p><strong>Важно:</strong> В каждой ситуации может быть несколько правильных ответов! Выбирайте все подходящие варианты.</p>
+                    
+                    <div class="multiple-choice-info">
+                        <h6>📝 Как играть:</h6>
+                        <p>• Выбирайте несколько ответов в каждой ситуации</p>
+                        <p>• Нажимайте "Проверить ответы" когда готовы</p>
+                        <p>• Зарабатывайте очки за каждый правильный выбор</p>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <h6>✅ Эффективная защита:</h6>
+                            <ul class="list-unstyled small">
+                                <li>🎯 Сохраняет самообладание</li>
+                                <li>🛡️ Отстаивает границы</li>
+                                <li>💡 Предлагает альтернативы</li>
+                                <li>🔍 Проверяет факты</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>❌ Неэффективная защита:</h6>
+                            <ul class="list-unstyled small">
+                                <li>😠 Агрессивная реакция</li>
+                                <li>😔 Подчинение давлению</li>
+                                <li>🤥 Оправдания и ложь</li>
+                                <li>🏃 Избегание конфликта</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <button onclick="startGame()" class="btn btn-primary btn-lg mt-3">Начать игру</button>
+                </div>
+            </div>
+
+            <!-- Игровая область -->
+            <div id="gameArea" class="hidden">
+                <!-- Текущий сценарий -->
+                <div id="scenarioArea"></div>
+
+                <!-- Кнопки управления -->
+                <div class="text-center mt-4">
+                    <button id="checkBtn" class="btn btn-success btn-lg hidden" onclick="checkAnswers()">
+                        ✅ Проверить ответы
+                    </button>
+                    <button id="nextBtn" class="btn btn-primary btn-lg hidden" onclick="nextScenario()">
+                        Следующая ситуация →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Результаты -->
+            <div id="results" class="text-center hidden">
+                <div class="card border-success fade-in">
+                    <div class="card-body">
+                        <h2>🎉 Тренировка завершена!</h2>
+                        <p class="lead">Ваш результат: <span id="finalScore">0</span> из <span id="maxScore">0</span> возможных</p>
+                        
+                        <div id="resultMessage" class="my-4"></div>
+
+                        <div class="protection-tip p-4 mb-4">
+                            <h5>💡 Главные принципы защиты:</h5>
+                            <div class="row text-start">
+                                <div class="col-md-6">
+                                    <p>✅ Сохраняйте спокойствие</p>
+                                    <p>✅ Отстаивайте границы</p>
+                                    <p>✅ Задавайте уточняющие вопросы</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p>✅ Предлагайте альтернативы</p>
+                                    <p>✅ Проверяйте факты</p>
+                                    <p>✅ Уважайте свои интересы</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button onclick="restartGame()" class="btn btn-primary">Тренироваться еще</button>
+                            <a href="/games" class="btn btn-outline-secondary">Другие игры</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentScenario = 0;
+        let score = 0;
+        let maxPossibleScore = 0;
+        let scenarios = [];
+        let totalScenarios = 0;
+        let selectedOptions = [];
+
+        // Загрузка сценариев
+        async function loadScenarios() {
+            try {
+                console.log("Загружаем сценарии...");
+                const response = await fetch('/api/game3/scenarios');
+                scenarios = await response.json();
+                totalScenarios = scenarios.length;
+                
+                // Рассчитываем максимально возможный счет
+                maxPossibleScore = scenarios.reduce((total, scenario) => {
+                    return total + scenario.options.filter(opt => opt.correct).length;
+                }, 0);
+                
+                console.log("Загружено сценариев:", totalScenarios);
+                console.log("Максимальный счет:", maxPossibleScore);
+                
+                document.getElementById('totalScenarios').textContent = totalScenarios;
+                document.getElementById('maxScore').textContent = maxPossibleScore;
+            } catch (error) {
+                console.error('Ошибка загрузки сценариев:', error);
+                showError();
+            }
+        }
+
+        function showError() {
+            document.getElementById('scenarioArea').innerHTML = `
+                <div class="alert alert-danger">
+                    <h4>Ошибка загрузки</h4>
+                    <p>Не удалось загрузить сценарии. Попробуйте обновить страницу.</p>
+                    <button onclick="location.reload()" class="btn btn-warning">Обновить страницу</button>
+                </div>
+            `;
+        }
+
+        function startGame() {
+            document.getElementById('instructions').classList.add('hidden');
+            document.getElementById('gameArea').classList.remove('hidden');
+            showScenario();
+        }
+
+        // Показать сценарий
+        function showScenario() {
+            console.log("Показываем сценарий:", currentScenario);
+            
+            if (currentScenario >= totalScenarios) {
+                console.log("Все сценарии завершены, показываем результаты");
+                showResults();
+                return;
+            }
+
+            const scenario = scenarios[currentScenario];
+            const progress = ((currentScenario) / totalScenarios) * 100;
+            
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressBar').textContent = Math.round(progress) + '%';
+
+            const scenarioHTML = `
+                <div class="card scenario-card fade-in">
+                    <div class="card-header">
+                        <h4 class="mb-0">Ситуация ${currentScenario + 1} из ${totalScenarios}</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <h5>🎭 Ситуация:</h5>
+                            <p class="mb-0">"${scenario.situation}"</p>
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <h6>🔍 Тип манипуляции:</h6>
+                            <p class="mb-0"><strong>${scenario.manipulation_type}</strong></p>
+                        </div>
+
+                        <div class="multiple-choice-info">
+                            <h6>📝 Выберите ВСЕ подходящие варианты ответа:</h6>
+                            <p>Можно выбрать несколько ответов! Нажмите "Проверить ответы" когда готовы.</p>
+                        </div>
+
+                        <div class="options-container mt-3">
+                            ${scenario.options.map((option, index) => `
+                                <div class="card option-card" onclick="toggleOption(${index})" id="option-${index}">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <div class="checkbox-indicator"></div>
+                                            <p class="card-text mb-0 flex-grow-1">"${option.text}"</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div id="feedback" class="mt-3 hidden"></div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('scenarioArea').innerHTML = scenarioHTML;
+            document.getElementById('checkBtn').classList.remove('hidden');
+            document.getElementById('nextBtn').classList.add('hidden');
+            selectedOptions = [];
+        }
+
+        // Переключение выбора опции
+        function toggleOption(optionIndex) {
+            const scenario = scenarios[currentScenario];
+            const optionCard = document.getElementById(`option-${optionIndex}`);
+            
+            if (selectedOptions.includes(optionIndex)) {
+                // Убираем из выбранных
+                selectedOptions = selectedOptions.filter(idx => idx !== optionIndex);
+                optionCard.classList.remove('selected');
+            } else {
+                // Добавляем в выбранные
+                selectedOptions.push(optionIndex);
+                optionCard.classList.add('selected');
+            }
+            
+            console.log("Выбранные опции:", selectedOptions);
+        }
+
+        // Проверка ответов
+        function checkAnswers() {
+            const scenario = scenarios[currentScenario];
+            let earnedPoints = 0;
+            let feedbackHTML = '<h5>📊 Результаты:</h5>';
+            
+            // Подсвечиваем все ответы
+            scenario.options.forEach((option, index) => {
+                const optionCard = document.getElementById(`option-${index}`);
+                const isSelected = selectedOptions.includes(index);
+                const isCorrect = option.correct;
+                
+                optionCard.classList.remove('correct', 'incorrect', 'partial');
+                
+                if (isCorrect && isSelected) {
+                    // Правильный выбранный ответ
+                    optionCard.classList.add('correct');
+                    earnedPoints++;
+                    feedbackHTML += `
+                        <div class="alert alert-success mt-2">
+                            <strong>✅ Правильно:</strong> "${option.text}"
+                            <br><small>${option.explanation}</small>
+                        </div>
+                    `;
+                } else if (isCorrect && !isSelected) {
+                    // Правильный, но не выбранный ответ
+                    optionCard.classList.add('partial');
+                    feedbackHTML += `
+                        <div class="alert alert-info mt-2">
+                            <strong>💡 Еще один вариант:</strong> "${option.text}"
+                            <br><small>${option.explanation}</small>
+                        </div>
+                    `;
+                } else if (!isCorrect && isSelected) {
+                    // Неправильный выбранный ответ
+                    optionCard.classList.add('incorrect');
+                    feedbackHTML += `
+                        <div class="alert alert-danger mt-2">
+                            <strong>❌ Неэффективно:</strong> "${option.text}"
+                            <br><small>${option.explanation}</small>
+                        </div>
+                    `;
+                }
+            });
+            
+            // Обновляем счет
+            score += earnedPoints;
+            document.getElementById('score').textContent = score;
+            
+            // Показываем обратную связь
+            const feedback = document.getElementById('feedback');
+            feedback.innerHTML = feedbackHTML + `
+                <div class="alert alert-secondary mt-3">
+                    <strong>🎯 В этом раунде:</strong> Вы заработали ${earnedPoints} из ${scenario.options.filter(opt => opt.correct).length} возможных очков
+                </div>
+            `;
+            feedback.classList.remove('hidden');
+            
+            // Показываем кнопку следующего сценария
+            document.getElementById('checkBtn').classList.add('hidden');
+            document.getElementById('nextBtn').classList.remove('hidden');
+        }
+
+        // Следующий сценарий
+        function nextScenario() {
+            console.log("Переходим к следующему сценарию");
+            currentScenario++;
+            showScenario();
+        }
+
+        // Показать результаты
+        function showResults() {
+            console.log("Показываем результаты. Финальный счет:", score);
+            
+            document.getElementById('gameArea').classList.add('hidden');
+            document.getElementById('results').classList.remove('hidden');
+            
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('progressBar').style.width = '100%';
+            document.getElementById('progressBar').textContent = '100%';
+            
+            // Сообщение в зависимости от результата
+            const percentage = (score / maxPossibleScore) * 100;
+            let message = '';
+            if (percentage >= 80) {
+                message = `
+                    <div class="alert alert-success">
+                        <h4>🏆 Отличный результат!</h4>
+                        <p>Вы отлично распознаете манипуляции и выбираете эффективные стратегии защиты!</p>
+                        <p>Вы набрали ${score} из ${maxPossibleScore} возможных очков (${Math.round(percentage)}%)</p>
+                    </div>
+                `;
+            } else if (percentage >= 60) {
+                message = `
+                    <div class="alert alert-warning">
+                        <h4>👍 Хороший результат!</h4>
+                        <p>Вы хорошо справляетесь с манипуляциями, но есть куда расти!</p>
+                        <p>Вы набрали ${score} из ${maxPossibleScore} возможных очков (${Math.round(percentage)}%)</p>
+                    </div>
+                `;
+            } else {
+                message = `
+                    <div class="alert alert-info">
+                        <h4>💪 Продолжайте тренироваться!</h4>
+                        <p>Обращайте внимание на сохранение границ и проверку фактов в манипулятивных ситуациях.</p>
+                        <p>Вы набрали ${score} из ${maxPossibleScore} возможных очков (${Math.round(percentage)}%)</p>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('resultMessage').innerHTML = message;
+        }
+
+        // Перезапуск игры
+        function restartGame() {
+            console.log("Перезапускаем игру");
+            currentScenario = 0;
+            score = 0;
+            document.getElementById('score').textContent = '0';
+            document.getElementById('gameArea').classList.remove('hidden');
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('instructions').classList.add('hidden');
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressBar').textContent = '0%';
+            showScenario();
+        }
+
+        // Загрузка игры при старте
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("Документ загружен, загружаем сценарии");
+            loadScenarios();
+        });
+    </script>
+</body>
+</html>

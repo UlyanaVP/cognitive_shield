@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Приемы манипуляции - Когнитивный Щит</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .manipulation-card {
+            transition: transform 0.3s;
+            border-left: 5px solid;
+            margin-bottom: 2rem;
+            height: 100%;
+        }
+        .manipulation-card:hover {
+            transform: translateY(-5px);
+        }
+        .emotional { border-left-color: #dc3545; }
+        .social { border-left-color: #0d6efd; }
+        .logical { border-left-color: #198754; }
+        .time { border-left-color: #ffc107; }
+        .authority { border-left-color: #6f42c1; }
+        .technique-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 0.8rem;
+        }
+        .example-card {
+            background-color: #f8f9fa;
+            border-left: 3px solid #6c757d;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        .protection-tip {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+        }
+        .nav-pills .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+        }
+        .nav-pills .nav-link {
+            color: #495057;
+            margin: 0 5px;
+        }
+        .bg-purple {
+            background-color: #6f42c1 !important;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">🛡️ Когнитивный Щит</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="/">Главная</a>
+                    <a class="nav-link" href="/games">Игры</a>
+                    <a class="nav-link active" href="/manipulations">Приемы манипуляции</a>
+                    <a class="nav-link" href="/about">О проекте</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <!-- Заголовок -->
+        <div class="row mb-5">
+            <div class="col-lg-10 mx-auto text-center">
+                <h1 class="display-4 mb-4">🎭 Приемы манипуляции</h1>
+                <p class="lead">Изучите основные техники манипуляции и научитесь защищаться от них</p>
+            </div>
+        </div>
+
+        <!-- Навигация по категориям -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <ul class="nav nav-pills justify-content-center mb-4" id="categoryTabs">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#emotional" data-bs-toggle="pill">Эмоциональные</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#social" data-bs-toggle="pill">Социальные</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#logical" data-bs-toggle="pill">Логические</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#time" data-bs-toggle="pill">Временные</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#authority" data-bs-toggle="pill">Авторитет</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Контент по категориям -->
+        <div class="tab-content">
+            <!-- Эмоциональные манипуляции -->
+            <div class="tab-pane fade show active" id="emotional">
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <div class="card manipulation-card emotional">
+                            <div class="card-body position-relative">
+                                <span class="badge bg-danger technique-badge">Эмоции</span>
+                                <h4>😱 Эмоциональные триггеры</h4>
+                                <p><strong>Суть:</strong> Использование сильных эмоций для подавления критического мышления.</p>
+                                
+                                <h6>📝 Примеры:</h6>
+                                <div class="example-card">
+                                    "ШОК! Они скрывают это от вас!"
+                                </div>
+                                <div class="example-card">
+                                    "Вам будет больно это увидеть!"
+                                </div>
+                                <div class="example-card">
+                                    "Это вызовет у вас слезы радости!"
+                                </div>
+
+                                <h6>🛡️ Защита:</h6>
+                                <ul>
+                                    <li>Осознайте возникающую эмоцию</li>
+                                    <li>Спросите: "Какую эмоцию пытаются вызвать?"</li>
+                                    <li>Отделите эмоции от фактов</li>
+                                    <li>Сделайте паузу перед принятием решения</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 mb-4">
+                        <div class="card manipulation-card emotional">
+                            <div class="card-body position-relative">
+                                <span class="badge bg-danger technique-badge">Чувство вины</span>
+                                <h4>😔 Манипуляция чувством вины</h4>
+                                <p><strong>Суть:</strong> Вызвать чувство вины для получения желаемого.</p>
+                                
+                                <h6>📝 Примеры:</h6>
+                                <div class="example-card">
+                                    "Я всегда тебе помогал, а ты не можешь сделать маленькую услугу?"
+                                </div>
+                                <div class="example-card">
+                                    "Из-за тебя я потратил столько времени..."
+                                </div>
+                                <div class="example-card">
+                                    "Если бы ты действительно меня любил..."
+                                </div>
+
+                                <h6>🛡️ Защита:</h6>
+                                <ul>
+                                    <li>Разделите прошлые заслуги и текущую ситуацию</li>
+                                    <li>Помните: ваши границы важны</li>
+                                    <li>Предложите альтернативное решение</li>
+                                    <li>Не оправдывайтесь чрезмерно</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Социальные манипуляции -->
+            <div class="tab-pane fade" id="social">
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <div class="card manipulation-card social">
+                            <div class="card-body position-relative">
+                                <span class="badge bg-primary technique-badge">Социум</span>
+                                <h4>👥 Социальное доказательство</h4>
+                                <p><strong>Суть:</strong> Создание иллюзии, что "все так делают".</p>
+                                
+                                <h6>📝 Примеры:</h6>
+                                <div class="example-card">
+                                    "Все нормальные люди уже купили этот продукт"
+                                </div>
+                                <div class="example-card">
+                                    "95% наших клиентов довольны"
+                                </div>
+                                <div class="example-card">
+                                    "Все твои друзья уже согласились"
+                                </div>
+
+                                <h6>🛡️ Защита:</h6>
+                                <ul>
+                                    <li>Спросите: "А кто именно?"</li>
+                                    <li>Проверяйте статистику и факты</li>
+                                    <li>Помните: популярность ≠ качество</li>
+                                    <li>Принимайте решения исходя из своих потребностей</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 mb-4">
+                        <div class="card manipulation-card social">
+                            <div class="card-body position-relative">
+                                <span class="badge bg-primary technique-badge">Изоляция</span>
+                                <h4>🎯 Создание образа врага</h4>
+                                <p><strong>Суть:</strong> Разделение на "своих" и "чужих" для усиления лояльности.</p>
+                                
+                                <h6>📝 Примеры:</h6>
+                                <div class="example-card">
+                                    "Они против нашего народа"
+                                </div>
+                                <div class="example-card">
+                                    "Настоящие патриоты думают иначе"
+                                </div>
+                                <div class="example-card">
+                                    "Все либералы/консерваторы - плохие"
+                                </div>
+
+                                <h6>🛡️ Защита:</h6>
+                                <ul>
+                                    <li>Избегайте категоричных ярлыков</li>
+                                    <li>Ищите объективную информацию</li>
+                                    <li>Помните: мир не делится на черное и белое</li>
+                                    <li>Оценивайте конкретные действия, а не группы</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Логические манипуляции -->
+            <div class="tab-pane fade" id="logical">
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <div class="card manipulation-card logical">
+                            <div class="card-body position-relative">
+                                <span class="badge bg-success technique-badge">Логика</span>
+                                <h4>🔀 Ложная дихотомия</h4>
+                                <p><strong>Суть:</strong> Представление ситуации как имеющей только два варианта.</p>
+                                
+                                <h6>📝 Примеры:</h6>
+                                <div class="example-card">
+                                    "Либо ты с нами, либо против нас"
+                                </div>
+                                <div class="example-card">
+                                    "Или ты поддерживаешь партию, или ты предатель"
+                                </div>
+                                <div class="example-card">
+                                    "Только два выхода: согласиться или уволиться"
+                                </div>
+
+                                <h6>🛡️ Защита:</h6>
+                                <ul>
+                                    <li>Ищите третий, четвертый варианты</li>
+                                    <li>Задавайте вопрос: "А какие еще есть возможности?"</li>
+                                    <li>Предлагайте компромиссные решения</li>
+                                    <li>Помните: большинство ситуаций многовариантны</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 mb-4">
+                        <div class="card manipulation-card logical">
+                            <div class="card-body position-relative">
+                                <span class="badge bg-success technique-badge">Аргументы</span>
+                                <h4>🎭 Подмена понятий</h4>
+                                <p><strong>Суть:</strong> Изменение смысла терминов в ходе дискуссии.</p>
+                                
+                                <h6>📝 Примеры:</h6>
+                                <div class="example-card">
+                                    "Свобода слова - это когда я могу говорить что хочу"
+                                </div>
+                                <div class="example-card">
+                                    "Забота о природе - это отказ от прогресса"
+                                </div>
+                                <div class="example-card">
+                                    "Критика власти - это неуважение к стране"
+                                </div>
+
+                                <h6>🛡️ Защита:</h6>
+                                <ul>
+                                    <li>Уточняйте определения терминов</li>
+                                    <li>Возвращайтесь к исходным понятиям</li>
+                                    <li>Используйте точные формулировки</li>
+                                    <li>Просите пояснить, что именно имеется в виду</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Временные манипуляции -->
+            <div class="tab-pane fade" id="time">
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <div class="card manipulation-card time">
+                            <div class="card-body position-relative">
+                                <span class="badge bg-warning technique-badge">Время</span>
+                                <h4>⏰ Искусственная срочность</h4>
+                                <p><strong>Суть:</strong> Создание ощущения, что решение нужно принять немедленно.</p>
+                                
+                                <h6>📝 Примеры:</h6>
+                                <div class="example-card">
+                                    "Только сегодня скидка 90%!"
+                                </div>
+                                <div class="example-card">
+                                    "Предложение действительно только следующие 5 минут"
+                                </div>
+                                <div class="example-card">
+                                    "Если не решите сейчас, возможность уйдет навсегда"
+                                </div>
+
+                                <h6>🛡️ Защита:</h6>
+                                <ul>
+                                    <li>Спросите: "Что будет, если я подумаю до завтра?"</li>
+                                    <li>Помните: настоящие выгоды обычно не исчезают за часы</li>
+                                    <li>Дайте себе время на обдумывание</li>
+                                    <li>Проверяйте, реальный ли это дефицит</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 mb-4">
+                        <div class="card manipulation-card time">
+                            <div class="card-body position-relative">
+                                <span class="badge bg-warning technique-badge">Усталость</span>
+                                <h4>😫 Манипуляция усталостью</h4>
+                                <p><strong>Суть:</strong> Использование состояния усталости для принятия невыгодных решений.</p>
+                                
+                                <h6>📝 Примеры:</h6>
+                                <div class="example-card">
+                                    "Давайте быстро решим этот вопрос, уже поздно"
+                                </div>
+                                <div class="example-card">
+                                    "Подпишите сейчас, а детали обсудим завтра"
+                                </div>
+                                <div class="example-card">
+                                    "Это последний пункт, потом сразу отпущу"
+                                </div>
+
+                                <h6>🛡️ Защита:</h6>
+                                <ul>
+                                    <li>Отложите важные решения, если устали</li>
+                                    <li>Говорите: "Я приму решение утром на свежую голову"</li>
+                                    <li>Не подписывайте документы в спешке</li>
+                                    <li>Помните: усталость снижает критическое мышление</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Манипуляции через авторитет -->
+            <div class="tab-pane fade" id="authority">
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <div class="card manipulation-card authority">
+                            <div class="card-body position-relative">
+                                <span class="badge bg-purple technique-badge">Авторитет</span>
+                                <h4>👑 Апелляция к ложному авторитету</h4>
+                                <p><strong>Суть:</strong> Использование мнения некомпетентного человека как аргумента.</p>
+                                
+                                <h6>📝 Примеры:</h6>
+                                <div class="example-card">
+                                    "Известный актер рекомендует это лекарство"
+                                </div>
+                                <div class="example-card">
+                                    "Профессор из Гарварда сказал..."
+                                </div>
+                                <div class="example-card">
+                                    "Ученые доказали..."
+                                </div>
+
+                                <h6>🛡️ Защита:</h6>
+                                <ul>
+                                    <li>Спрашивайте: "А какой именно ученый? В какой области?"</li>
+                                    <li>Проверяйте компетентность цитируемого лица</li>
+                                    <li>Требуйте конкретных ссылок на исследования</li>
+                                    <li>Помните: известность ≠ экспертность</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-6 mb-4">
+                        <div class="card manipulation-card authority">
+                            <div class="card-body position-relative">
+                                <span class="badge bg-purple technique-badge">Статус</span>
+                                <h4>💼 Манипуляция статусом</h4>
+                                <p><strong>Суть:</strong> Использование должности или статуса для давления.</p>
+                                
+                                <h6>📝 Примеры:</h6>
+                                <div class="example-card">
+                                    "Я начальник, поэтому я прав"
+                                </div>
+                                <div class="example-card">
+                                    "В моем возрасте я знаю лучше"
+                                </div>
+                                <div class="example-card">
+                                    "У меня два высших образования, поверь мне"
+                                </div>
+
+                                <h6>🛡️ Защита:</h6>
+                                <ul>
+                                    <li>Отделяйте человека от его аргументов</li>
+                                    <li>Помните: статус не заменяет логику</li>
+                                    <li>Уважайте должность, но думайте самостоятельно</li>
+                                    <li>Просите конкретные факты и доводы</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Блок с советами по защите -->
+        <div class="row mt-5">
+            <div class="col-lg-10 mx-auto">
+                <div class="protection-tip p-4 text-center">
+                    <h3>💪 Универсальная защита от манипуляций</h3>
+                    <div class="row mt-3">
+                        <div class="col-md-4">
+                            <h5>🛑 Остановитесь</h5>
+                            <p>Сделайте паузу, не принимайте решений под давлением</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h5>🤔 Подумайте</h5>
+                            <p>Проанализируйте, какие приемы используются против вас</p>
+                        </div>
+                        <div class="col-md-4">
+                            <h5>💡 Действуйте</h5>
+                            <p>Примените подходящую тактику защиты</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Призыв к действию -->
+        <div class="row mt-5">
+            <div class="col-lg-8 mx-auto text-center">
+                <h4>🎯 Готовы применить знания на практике?</h4>
+                <p>Потренируйтесь распознавать манипуляции в наших играх-тренажерах</p>
+                <div class="mt-4">
+                    <a href="/games" class="btn btn-primary btn-lg">Перейти к играм</a>
+                    <a href="/" class="btn btn-outline-secondary btn-lg">На главную</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p> </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Активация первой вкладки при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            var firstTab = new bootstrap.Tab(document.querySelector('#categoryTabs .nav-link'));
+            firstTab.show();
+        });
+    </script>
+</body>
+</html>
